@@ -100,6 +100,29 @@ def test_phase_aligned_differs_from_standard():
     assert not torch.allclose(out_pa, run(dit, kw))
 
 
+def test_lr_grid_rope_is_joint_attention_on_lr_ids():
+    """lr_grid + mask must equal plain joint attention with every image id divided by lr_factor (2)."""
+    kw = inputs()
+    dit = tiny_dit()
+    dit.set_rope_mode("lr_grid")
+    out_lr = run(dit, kw)
+    ids_lr = kw["img_ids"].clone()
+    ids_lr[:, 1:3] = ids_lr[:, 1:3] / 2.0
+    out_plain = run(tiny_dit(), {**kw, "img_ids": ids_lr, "resolution_mask": None, "resolution_mask_top_left": None})
+    assert torch.allclose(out_lr, out_plain, atol=1e-6)
+
+
+def test_lr_grid_differs_from_standard_and_phase_aligned():
+    kw = inputs()
+    dit = tiny_dit()
+    out_pa = run(dit, kw)
+    dit.set_rope_mode("standard")
+    out_std = run(dit, kw)
+    dit.set_rope_mode("lr_grid")
+    out_lr = run(dit, kw)
+    assert not torch.allclose(out_lr, out_pa) and not torch.allclose(out_lr, out_std)
+
+
 def test_rope_mode_without_mask_is_unchanged():
     """Full-resolution generation (no mask) is identical in both modes."""
     kw = inputs(with_mask=False)
@@ -160,7 +183,7 @@ def _save_ckpt(tmp_path, dit, name="ckpt.safetensors", with_metadata=True):
 
 
 @pytest.mark.parametrize("rope_mode,res_embed", [
-    ("phase_aligned", False), ("standard", False), ("phase_aligned", True),
+    ("phase_aligned", False), ("standard", False), ("lr_grid", False), ("phase_aligned", True),
 ])
 def test_checkpoint_roundtrip(tmp_path, rope_mode, res_embed):
     src = tiny_dit()

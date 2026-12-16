@@ -39,7 +39,7 @@ from .flux2_dit import (
 
 # Architecture-ablation config, stored in the LoRA safetensors metadata so a checkpoint
 # describes the DiT it was trained with. Checkpoints without these keys are paper models.
-ROPE_MODES = ("phase_aligned", "standard")
+ROPE_MODES = ("phase_aligned", "standard", "lr_grid")
 META_ROPE_MODE = "foveation_rope_mode"
 META_RES_EMBED = "foveation_resolution_embedding"
 RES_EMBED_KEY = "resolution_embedding.weight"
@@ -693,6 +693,9 @@ class Flux2DiTFoveated(torch.nn.Module):
         #                              subsampled keys).
         #   rope_mode="standard":      one joint attention, every token keeps its HR-grid
         #                              RoPE id (LR tokens sit at their block's top-left).
+        #   rope_mode="lr_grid":       one joint attention, every image token's H/W id divided
+        #                              by lr_factor (LR tokens on an integer LR grid, HR tokens
+        #                              at fractional LR positions). PI-LR in Wu et al. 2511.19778.
         #   resolution_embedding:      learned [2, inner_dim] table (row 0 = LR, row 1 = HR)
         #                              added to image tokens after x_embedder. None = off.
         self.rope_mode = "phase_aligned"
@@ -802,6 +805,9 @@ class Flux2DiTFoveated(torch.nn.Module):
             # Ablation: no phase alignment. Joint attention with the HR-grid ids as built
             # by the pipeline (the processors' res_mask=None branch).
             image_rotary_emb = ((rope_cos_hr, rope_sin_hr), None, None, None)
+        elif resolution_mask is not None and self.rope_mode == "lr_grid":
+            # Ablation: joint attention with every image token's ids rescaled to the LR grid.
+            image_rotary_emb = ((rope_cos_lr, rope_sin_lr), None, None, None)
         elif resolution_mask is not None:
             # Create text mask (all ones - text is always "high-res")
             txt_mask = torch.ones(txt_ids.shape[0], device=resolution_mask.device, dtype=resolution_mask.dtype)

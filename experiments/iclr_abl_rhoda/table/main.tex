@@ -1,0 +1,18 @@
+\documentclass{article}
+\usepackage[paperwidth=40cm,paperheight=10cm,margin=1cm]{geometry}
+\pagestyle{empty}
+\usepackage{booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\begin{document}
+\begin{tabular}{lcccccccccccc}
+\toprule
+Method & FID$\downarrow$ & pFID$\downarrow$ & MUSIQ$\uparrow$ & CLIP-IQA$\uparrow$ & CLIP-IQA+$\uparrow$ & TOPIQ$\uparrow$ & NIQE$\downarrow$ & Aes.$\uparrow$ & CLIPScore$\uparrow$ & ImgRwd$\uparrow$ & HPSv2.1$\uparrow$ & HPSv3$\uparrow$ \\
+\midrule
+Phase-aligned RoPE (ours, reference) & \underline{11.63} & \underline{17.52} & \underline{62.29} & \textbf{0.598} & \textbf{0.624} & 0.479 & 4.433 & \underline{5.544} & \underline{0.857} & \underline{0.962} & \underline{0.2781} & \underline{11.90} \\ \midrule
+Standard RoPE, HR grid & 11.76 & 17.54 & \textbf{62.44} & 0.593 & \underline{0.622} & \textbf{0.483} & \textbf{4.366} & \textbf{5.559} & \textbf{0.858} & \textbf{0.966} & \textbf{0.2792} & \textbf{11.99} \\
+Standard RoPE, LR grid & \textbf{11.44} & \textbf{17.27} & 61.92 & \underline{0.594} & 0.619 & \underline{0.480} & \underline{4.414} & 5.531 & 0.856 & 0.939 & 0.2764 & 11.71 \\
+Ours + resolution embedding & 12.52 & 18.45 & 61.52 & 0.589 & 0.619 & 0.470 & 4.513 & 5.540 & 0.851 & 0.884 & 0.2760 & 11.64 \\
+\bottomrule
+\end{tabular}
+\end{document}

@@ -535,7 +535,8 @@ def flux2_parser():
 
     # Architecture ablations (ICLR 2027 rebuttal). Written to checkpoint metadata.
     parser.add_argument("--rope_mode", type=str, default="phase_aligned", choices=list(ROPE_MODES),
-                        help="phase_aligned = paper (CRPA). standard = joint attention, HR-grid RoPE ids for every token.")
+                        help="phase_aligned = paper (CRPA). standard = joint attention, HR-grid RoPE ids for every token. "
+                             "lr_grid = joint attention, every token's ids rescaled to the LR grid (PI-LR).")
     parser.add_argument("--resolution_embedding", action="store_true",
                         help="Add a learned, zero-initialized HR/LR embedding to image tokens after x_embedder.")
 

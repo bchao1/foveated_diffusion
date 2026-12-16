@@ -50,7 +50,7 @@ REF_LORA=${REF_LORA:-${EXP_ROOT}/reference/rank_32_fov/step-10000.safetensors}
 eval_lora() {
     case "$1" in
         ref_rank32fov_10k) echo "${REF_LORA}" ;;
-        abl_rope_standard|abl_res_embed) echo "${EXP_ROOT}/$1/step-${MAX_STEPS}.safetensors" ;;
+        abl_rope_standard|abl_res_embed|abl_rope_lr) echo "${EXP_ROOT}/$1/step-${MAX_STEPS}.safetensors" ;;
         *) echo "unknown eval arm: $1" >&2; return 1 ;;
     esac
 }
@@ -86,6 +86,8 @@ train_args() {
     case "$run" in
         abl_rope_standard)       extra=(--rope_mode standard) ;;
         abl_res_embed)           extra=(--resolution_embedding) ;;
+        abl_rope_lr)             extra=(--rope_mode lr_grid) ;;   # PI-LR: all ids on the LR grid (Rhoda, 2026-11-07)
+        ref_fov)                 extra=() ;;   # the reference itself, retrained with the same recipe (Rhoda, 2026-11-07)
         smoke_abl_rope_standard) extra=(--rope_mode standard) ;;
         smoke_abl_res_embed)     extra=(--resolution_embedding) ;;
         *) echo "unknown run: $run" >&2; return 1 ;;
